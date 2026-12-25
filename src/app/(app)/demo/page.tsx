@@ -11,9 +11,15 @@ export const dynamic = "force-dynamic";
 
 // Public page, so it only ever reads the top lists. Never add watches,
 // watchlists or users here. Cached for a day so visitors don't hit the database.
+const loadSeasonCount = unstable_cache(
+  async (tmdbId: number) => (await tvDetails(tmdbId)).number_of_seasons,
+  ["demo-season-count"],
+  { revalidate: 86400 },
+);
+
 const loadTitles = unstable_cache(
-  async (): Promise<DemoTitle[]> => {
-    const rows = await db
+  () =>
+    db
       .select({
         rank: topListEntries.rank,
         titleId: titles.id,
@@ -27,26 +33,29 @@ const loadTitles = unstable_cache(
       })
       .from(topListEntries)
       .innerJoin(titles, eq(titles.id, topListEntries.titleId))
-      .orderBy(asc(topListEntries.rank));
-
-    const loaded = await Promise.all(
-      rows.map(async ({ tmdbId, genres, ...t }) => ({
-        ...t,
-        genres: genres ?? [],
-        seasonCount:
-          t.mediaType === "tv" && t.seasonCount == null
-            ? await tvDetails(tmdbId).then((d) => d.number_of_seasons).catch(() => null)
-            : t.seasonCount,
-      })),
-    );
-    // A show can't be rated without knowing its seasons, so leave those out.
-    return loaded.filter((t) => t.mediaType === "movie" || t.seasonCount != null);
-  },
+      .orderBy(asc(topListEntries.rank)),
   ["demo-titles"],
   { revalidate: 86400 },
 );
 
+async function loadDemoTitles(): Promise<DemoTitle[]> {
+  const rows = await loadTitles();
+  const loaded = await Promise.all(
+    rows.map(async ({ tmdbId, genres, ...t }) => ({
+      ...t,
+      genres: genres ?? [],
+      seasonCount:
+        t.mediaType === "tv" && t.seasonCount == null
+          ? // A failed lookup isn't cached, so the next visit tries again.
+            await loadSeasonCount(tmdbId).catch(() => null)
+          : t.seasonCount,
+    })),
+  );
+  // A show can't be rated without knowing its seasons, so leave those out.
+  return loaded.filter((t) => t.mediaType === "movie" || t.seasonCount != null);
+}
+
 export default async function DemoPage() {
   const month = new Date().toISOString().slice(0, 7);
-  return <DemoApp titles={await loadTitles()} month={month} />;
+  return <DemoApp titles={await loadDemoTitles()} month={month} />;
 }
