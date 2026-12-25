@@ -7,6 +7,7 @@ Personal site for tracking, rating, and getting suggestions for movies and TV sh
 - **Suggestions** — unwatched classics ranked by your genre taste, plus "because you liked X" picks seeded from your 4★+ ratings
 - **Watchlist** — queue things up, with streaming-provider availability
 - **History** — a watch diary grouped by month
+- **Demo** (`/demo`): anyone can try it with made-up ratings, saved only in their browser
 
 ## Stack
 
@@ -48,5 +49,5 @@ you want fresh rankings; it replaces the lists but never touches your watch data
    ```
 4. Import the repo on Vercel and set env vars: `DATABASE_URL`,
    `DATABASE_AUTH_TOKEN`, `TMDB_API_TOKEN`, `AUTH_SECRET`, `WATCH_REGION`.
-5. Deploy. Everything except the top-lists home page and `/login` requires an
+5. Deploy. Everything except the top-lists home page, `/demo` and `/login` requires an
    account; accounts are managed on `/admin`.

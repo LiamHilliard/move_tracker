@@ -2,13 +2,15 @@
 
 import Image from "next/image";
 import { useEffect, useState, useTransition } from "react";
-import { logWatches, toggleWatchlist, updateLatestWatch } from "@/app/actions";
 import { TMDB_POSTER_BASE } from "@/lib/tmdb-images";
 import type { ListItem } from "@/lib/types";
 import { StarPicker, Stars } from "./Stars";
+import { useTracker } from "./TrackerApi";
 import { bucketToMonth, WhenPicker, type WatchedBucket } from "./WhenPicker";
 
 export function LogDialog({ item, onClose }: { item: ListItem; onClose: () => void }) {
+  const { logWatches, toggleWatchlist, updateLatestWatch, loadProviders, loadSeasons } =
+    useTracker();
   const isTv = item.mediaType === "tv";
   // Selected seasons → rating (movies use a single `null` scope).
   const [ratings, setRatings] = useState<Map<number | null, number | null>>(() => {
@@ -29,22 +31,20 @@ export function LogDialog({ item, onClose }: { item: ListItem; onClose: () => vo
   );
 
   useEffect(() => {
-    fetch(`/api/titles/${item.titleId}/providers`)
-      .then((r) => r.json())
-      .then((d) => setProviders(d.providers ?? []))
+    loadProviders(item.titleId)
+      .then(setProviders)
       .catch(() => setProviders([]));
-  }, [item.titleId]);
+  }, [item.titleId, loadProviders]);
 
   // Lazily fetch season count for TV titles the first time they're opened.
   useEffect(() => {
     if (!isTv || seasonCount != null) return;
-    fetch(`/api/titles/${item.titleId}/seasons`)
-      .then((r) => r.json())
-      .then((d) => {
-        if (typeof d.seasonCount === "number") setSeasonCount(d.seasonCount);
+    loadSeasons(item.titleId)
+      .then((count) => {
+        if (count != null) setSeasonCount(count);
       })
       .catch(() => setError("Couldn't load seasons"));
-  }, [isTv, seasonCount, item.titleId]);
+  }, [isTv, seasonCount, item.titleId, loadSeasons]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();

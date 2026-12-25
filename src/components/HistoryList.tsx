@@ -2,11 +2,11 @@
 
 import Image from "next/image";
 import { useState, useTransition } from "react";
-import { deleteWatch, getListItem, updateWatch } from "@/app/actions";
 import { TMDB_POSTER_BASE } from "@/lib/tmdb-images";
 import type { ListItem } from "@/lib/types";
 import { LogDialog } from "./LogDialog";
 import { StarPicker, Stars } from "./Stars";
+import { useTracker } from "./TrackerApi";
 import { bucketToMonth, WhenPicker, type WatchedBucket } from "./WhenPicker";
 
 export interface HistoryEntry {
@@ -113,6 +113,7 @@ function EditWatchDialog({
   entry: HistoryEntry;
   onClose: () => void;
 }) {
+  const { deleteWatch, getListItem, updateWatch } = useTracker();
   const [rating, setRating] = useState<number>(entry.rating);
   // Keep the entry's existing month unless the user picks a new bucket.
   const [when, setWhen] = useState<WatchedBucket | null>(null);

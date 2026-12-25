@@ -11,7 +11,10 @@ const USER_LINKS = [
   { href: "/history", label: "History" },
 ] as const;
 
-const GUEST_LINKS = [{ href: "/", label: "Top Lists" }] as const;
+const GUEST_LINKS = [
+  { href: "/", label: "Top Lists" },
+  { href: "/demo", label: "Demo" },
+] as const;
 
 export type NavUser = { username: string; isAdmin: boolean };
 
