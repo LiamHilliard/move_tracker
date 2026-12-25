@@ -15,10 +15,13 @@ export function TopLists({
   movies,
   shows,
   canLog,
+  canSearch = canLog,
 }: {
   movies: ListItem[];
   shows: ListItem[];
   canLog: boolean;
+  /** Search needs the server, so the public demo turns it off. */
+  canSearch?: boolean;
 }) {
   const [tab, setTab] = useState<"movies" | "shows">("movies");
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -50,7 +53,7 @@ export function TopLists({
               </button>
             ))}
           </div>
-          {canLog && (
+          {canSearch && (
             <button
               type="button"
               onClick={() => setSearching((s) => !s)}

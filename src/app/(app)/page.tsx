@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { titles, topListEntries, watches, watchlist } from "@/db/schema";
@@ -76,9 +77,17 @@ export default async function Home() {
       <header className="mb-6">
         <h1 className="text-2xl font-bold tracking-tight">Top Lists</h1>
         <p className="mt-1 text-sm text-zinc-400">
-          {user
-            ? "The top 100 movies and 20 shows — tap a poster to log it."
-            : "The top 100 movies and 20 shows — log in to track what you've watched."}
+          {user ? (
+            "The top 100 movies and 20 shows — tap a poster to log it."
+          ) : (
+            <>
+              The top 100 movies and 20 shows.{" "}
+              <Link href="/demo" className="text-amber-400 hover:underline">
+                Try the demo
+              </Link>{" "}
+              to rate some yourself, no account needed.
+            </>
+          )}
         </p>
       </header>
       <TopLists movies={movies} shows={shows} canLog={user != null} />

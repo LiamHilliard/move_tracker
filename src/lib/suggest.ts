@@ -1,6 +1,7 @@
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { titles, topListEntries, watches, watchlist } from "@/db/schema";
+import { genreAffinity } from "@/lib/taste";
 import { recommendations } from "@/lib/tmdb";
 
 export interface Suggestion {
@@ -70,31 +71,12 @@ export async function buildSuggestions(userId: number): Promise<{
 
   // --- Section 1: unwatched top-list titles, ranked by genre affinity ---
 
-  // How highly does the user rate each genre, on average?
-  const genreScore = new Map<string, { sum: number; n: number }>();
-  let ratingSum = 0;
-  let ratingCount = 0;
-  for (const { rating, titleId } of scopeRatings.values()) {
-    const title = latestByTitle.get(titleId)?.title;
-    ratingSum += rating;
-    ratingCount++;
-    for (const g of title?.genres ?? []) {
-      const s = genreScore.get(g) ?? { sum: 0, n: 0 };
-      s.sum += rating;
-      s.n++;
-      genreScore.set(g, s);
-    }
-  }
-  const globalAvg = ratingCount > 0 ? ratingSum / ratingCount : 0;
-  const affinity = (genres: string[]): number => {
-    if (genres.length === 0) return globalAvg;
-    let sum = 0;
-    for (const g of genres) {
-      const s = genreScore.get(g);
-      sum += s ? s.sum / s.n : globalAvg;
-    }
-    return sum / genres.length;
-  };
+  const affinity = genreAffinity(
+    [...scopeRatings.values()].map(({ rating, titleId }) => ({
+      rating,
+      genres: latestByTitle.get(titleId)?.title.genres ?? [],
+    })),
+  );
 
   const watchlistTitleIds = new Set(watchlistRows.map(({ item }) => item.titleId));
   const classics = entries

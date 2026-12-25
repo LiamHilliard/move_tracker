@@ -5,7 +5,7 @@ import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 // Revocation (deactivated user, bumped tokenVersion) is enforced by
 // getCurrentUser() in pages and actions, which is why /login redirects for
 // logged-in users also live there rather than here.
-const PUBLIC_PATHS = new Set(["/", "/login"]);
+const PUBLIC_PATHS = new Set(["/", "/login", "/demo"]);
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
