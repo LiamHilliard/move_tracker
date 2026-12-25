@@ -47,7 +47,10 @@ async function loadDemoTitles(): Promise<DemoTitle[]> {
       seasonCount:
         t.mediaType === "tv" && t.seasonCount == null
           ? // A failed lookup isn't cached, so the next visit tries again.
-            await loadSeasonCount(tmdbId).catch(() => null)
+            await loadSeasonCount(tmdbId).catch((e: unknown) => {
+              console.error("demo: season lookup failed", e instanceof Error ? e.message : e);
+              return null;
+            })
           : t.seasonCount,
     })),
   );
